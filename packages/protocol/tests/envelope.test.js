@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { envelopeSchema } = require("..");
+const { envelopeSchema, commandSchema } = require("..");
 
 const envelope = {
   v: 1, eventId: "cc2d1afd-31fa-478b-b305-e7911ced591a",
@@ -14,4 +14,10 @@ test("rejects forged identity fields and malformed ordering", () => {
   assert.equal(envelopeSchema.safeParse({ ...envelope, tenantId: "other" }).success, false);
   assert.equal(envelopeSchema.safeParse({ ...envelope, seq: -1 }).success, false);
   assert.equal(envelopeSchema.safeParse({ ...envelope, type: "unknown" }).success, false);
+});
+test('commands validate payloads, reject server directions and limit SDP',()=> {
+  assert.equal(commandSchema.safeParse({...envelope,payload:{tenantId:'forged'}}).success,false);
+  assert.equal(commandSchema.safeParse({...envelope,type:'call:participant'}).success,false);
+  assert.equal(commandSchema.safeParse({...envelope,type:'rtc:offer',payload:{targetDeviceId:envelope.callId,sdp:'x'.repeat(48001)}}).success,false);
+  assert.equal(commandSchema.safeParse({...envelope,type:'call:state',payload:{state:'ENDED'}}).success,false);
 });

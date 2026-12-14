@@ -1,3 +1,4 @@
+require("../config/load-env");
 const { Client } = require("pg");
 const { revokeKey } = require("../services/api-key.service");
 

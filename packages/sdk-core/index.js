@@ -36,6 +36,17 @@ function applySnapshot(current, incoming) {
       !transitions[current.state].includes(incoming.state)) {
     throw new Error("Invalid call transition");
   }
+  if (incoming.state !== current.state) {
+    const seen = new Set([current.state]);
+    const pending = [...transitions[current.state]];
+    while (pending.length) {
+      const state = pending.pop();
+      if (seen.has(state)) continue;
+      seen.add(state);
+      pending.push(...transitions[state]);
+    }
+    if (!seen.has(incoming.state)) throw new Error('Unreachable call snapshot');
+  }
   return Object.freeze({ state: incoming.state, revision: incoming.revision });
 }
 

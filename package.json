@@ -2,17 +2,34 @@
   "name": "independent-calling-system",
   "version": "0.0.1",
   "private": true,
-  "description": "Independent WebRTC calling system; compatibility spike",
-  "engines": { "node": ">=22 <25" },
-  "workspaces": ["server", "media-server", "packages/*", "examples/demo-web"],
+  "description": "Independent calling system; standalone C1 control plane",
+  "engines": {
+    "node": ">=22.13 <25"
+  },
+  "workspaces": [
+    "server",
+    "media-server",
+    "packages/*",
+    "examples/demo-web"
+  ],
   "scripts": {
-    "test": "node --test media-server/tests/*.test.js packages/*/tests/*.test.js server/tests/*.test.js",
+    "test": "node --env-file-if-exists=.env --test media-server/tests/*.test.js packages/*/tests/*.test.js server/tests/*.test.js",
     "migrate": "node server/migrations/run.js",
     "start": "node server/server.js",
     "demo:web": "npm run dev --workspace @calling-internal/demo-web",
     "demo:build": "npm run build --workspace @calling-internal/demo-web",
     "key:issue": "node server/script/issue-api-key.js",
     "key:revoke": "node server/script/revoke-api-key.js",
-    "test:worker": "node media-server/tests/worker-smoke.js"
+    "test:worker": "node media-server/tests/worker-smoke.js",
+    "test:integration": "node server/tests/run-integration.js",
+    "lint": "eslint .",
+    "setup:local": "node server/script/setup-local.js",
+    "demo:token": "node server/script/demo-token.js",
+    "dev:server": "node --watch server/server.js",
+    "docs:contracts": "node server/script/build-contracts.js",
+    "test:contract": "node --test tests/contract/*.test.js"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0"
   }
 }

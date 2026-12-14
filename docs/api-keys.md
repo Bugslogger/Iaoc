@@ -4,7 +4,7 @@ Each application belongs to a tenant. An API key identifies its application and 
 
 ## Current scope
 
-The only implemented key-protected endpoint is `GET /api/v1/application`, which returns the key's tenant ID, application ID, and key ID. Calling-token issuance, scopes, rate limits, operator provisioning API, client SDKs, and calling endpoints are not yet implemented. Do not use this incomplete API in production. The local server listens on loopback and does not itself provide HTTPS.
+Implemented key-protected endpoints are `GET /api/v1/application`, `POST /api/v1/tokens` and `POST /api/v1/devices/revoke`. Operator credentials separately protect application provisioning. Calling-token scopes, Redis rate limits, REST call metadata/actions and Socket.IO signaling are implemented in C1. Client SDKs and actual media calls remain C2. See [C1 setup and authorization](c1.md). The local server listens on loopback; production requires trusted TLS termination and later readiness gates.
 
 ## Local operator setup
 
@@ -26,4 +26,4 @@ COMMIT;
 
 For an additional application under an existing tenant, execute only the second `INSERT` with a new application UUID. The marker is not a credential and cannot authenticate a request.
 
-For eventual remote integration, the host backend must use HTTPS and the calling system must provide a protected token exchange; never place this key in an SDK running on a user's device. Restore, rotation, credential provisioning, API authorization, rate limiting, and security review remain release gates.
+For remote integration, use HTTPS and the protected token exchange; never place this key in an SDK running on a user's device. Restore verification, overlapping signing-key rotation, external adapter packaging and production security review remain later release gates. Existing API-key overlap/revocation remains available for application-credential rotation.

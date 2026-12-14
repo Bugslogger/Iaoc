@@ -1,34 +1,19 @@
 # Calling Lab: local React demo
 
-This development-only app checks the calling server's liveness endpoint and lets you preview your camera and microphone locally. It does not place a call, connect peers, test the database, or prove that WebRTC signaling or TURN works. The disabled call button becomes actionable only after those features are implemented.
+This development app checks server liveness and previews camera/microphone locally. It does not place calls or prove signaling, database readiness or TURN connectivity.
 
-## Start on Windows
+Follow [C1 local setup](../../docs/c1.md) first. Use Node 22.13+ within the project engine range. The server requires a real migrated PostgreSQL database, Redis and signing-key configuration.
 
-Use Node 22.12+ and npm. In PowerShell, from the calling-system directory:
+From the project root, run these commands in separate terminals:
 
-```powershell
-$env:Path = 'C:\Users\NISSI332\AppData\Local\nvm\v22.22.2;' + $env:Path
-node --version
-npm ci
-```
-
-Open two PowerShell terminals in the same directory. In terminal 1:
-
-```powershell
-$env:Path = 'C:\Users\NISSI332\AppData\Local\nvm\v22.22.2;' + $env:Path
-# For the liveness-only demo, this placeholder need not be a running database.
-# Use a real dedicated calling database for migrations or API-key tests.
-$env:DATABASE_URL = 'postgresql://127.0.0.1:59999/calling_demo'
+```sh
 npm start
 ```
 
-In terminal 2:
-
-```powershell
-$env:Path = 'C:\Users\NISSI332\AppData\Local\nvm\v22.22.2;' + $env:Path
+```sh
 npm run demo:web
 ```
 
-Open `http://127.0.0.1:5173/` on the same computer. The connection indicator checks `/health/live`; green means the process responded, not that PostgreSQL or calling works. Select **Start preview** and allow both permissions. The preview is muted locally to avoid audio feedback; select **Stop preview** to release both devices. Stopping the page also releases them. The browser does not send preview media to the server.
+Open http://127.0.0.1:5173/ on the same computer. The dark theme is the default. Select **Start preview** and allow camera/microphone permissions; select **Stop preview** to release both devices. The preview is muted locally and does not send media to another person. A green connection indicator confirms only that the process responds.
 
-Stop each terminal with Ctrl+C. If the server status is offline, ensure terminal 1 is still running and port 5100 is free. If preview fails, check camera/microphone availability and browser permissions; use the displayed localhost address. API-key integration can be tested separately using [API key setup](../../docs/api-keys.md); never put an application API key in this browser app.
+If the server is offline, check its terminal and port 5100. If preview fails, check browser permissions and device availability. Never put application API keys or operator secrets into the browser app. Standalone control-plane token examples are documented in the C1 guide.

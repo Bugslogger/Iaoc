@@ -1,0 +1,623 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Independent Calling Socket.IO C1",
+    "version": "0.1.0",
+    "description": "Socket.IO 4 namespace /calls over WebSocket only (not raw WebSocket). Authenticate handshake auth.token. Every command revalidates session/scopes and uses an acknowledgement callback. See docs/c1.md for delivery and reconnect semantics."
+  },
+  "servers": {
+    "local": {
+      "host": "127.0.0.1:5100",
+      "protocol": "ws",
+      "description": "Development loopback only; production WSS required"
+    }
+  },
+  "channels": {
+    "calls": {
+      "address": "/calls",
+      "messages": {
+        "command": {
+          "$ref": "#/components/messages/Command"
+        },
+        "event": {
+          "$ref": "#/components/messages/Event"
+        },
+        "session": {
+          "$ref": "#/components/messages/Session"
+        },
+        "refresh": {
+          "$ref": "#/components/messages/Refresh"
+        },
+        "ack": {
+          "$ref": "#/components/messages/Ack"
+        }
+      }
+    }
+  },
+  "operations": {
+    "command": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/calls"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/calls/messages/command"
+        }
+      ]
+    },
+    "events": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/calls"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/calls/messages/event"
+        },
+        {
+          "$ref": "#/channels/calls/messages/session"
+        }
+      ]
+    },
+    "refresh": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/calls"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/calls/messages/refresh"
+        }
+      ]
+    },
+    "ack": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/calls"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/calls/messages/ack"
+        }
+      ]
+    }
+  },
+  "components": {
+    "messages": {
+      "Command": {
+        "name": "command",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": [
+            "v",
+            "eventId",
+            "requestId",
+            "callId",
+            "deviceId",
+            "epoch",
+            "seq",
+            "type",
+            "payload"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "v": {
+              "const": 1
+            },
+            "eventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "requestId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "callId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "deviceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "type": {
+              "enum": [
+                "call:accept",
+                "call:reject",
+                "call:cancel",
+                "call:end",
+                "call:leave",
+                "call:invite",
+                "call:resume",
+                "call:state",
+                "rtc:offer",
+                "rtc:answer",
+                "rtc:ice",
+                "rtc:restart",
+                "call:quality"
+              ]
+            },
+            "payload": {
+              "type": "object"
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "type": {
+                  "const": "call:accept"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:reject"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:cancel"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:end"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:leave"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:invite"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "peerIds": {
+                      "minItems": 1,
+                      "maxItems": 7,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    }
+                  },
+                  "required": [
+                    "peerIds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:resume"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:state"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVE",
+                        "RECONNECTING"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "rtc:offer"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "targetDeviceId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sdp": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48000
+                    }
+                  },
+                  "required": [
+                    "targetDeviceId",
+                    "sdp"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "rtc:answer"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "targetDeviceId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sdp": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48000
+                    }
+                  },
+                  "required": [
+                    "targetDeviceId",
+                    "sdp"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "rtc:ice"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "targetDeviceId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "candidate": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "candidate": {
+                              "type": "string",
+                              "maxLength": 4096
+                            },
+                            "sdpMid": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 128
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "sdpMLineIndex": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 65535
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "usernameFragment": {
+                              "type": "string",
+                              "maxLength": 256
+                            }
+                          },
+                          "required": [
+                            "candidate",
+                            "sdpMid",
+                            "sdpMLineIndex"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "targetDeviceId",
+                    "candidate"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "rtc:restart"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "targetDeviceId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "targetDeviceId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "call:quality"
+                },
+                "payload": {
+                  "type": "object",
+                  "properties": {
+                    "targetDeviceId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "rttMs": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "jitterMs": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60000
+                    },
+                    "packetLoss": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "targetDeviceId",
+                    "rttMs",
+                    "jitterMs",
+                    "packetLoss"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "description": "Client command. Epoch is assigned by session event; seq strictly increases per connection. Request IDs deduplicate durable mutations across HTTP and sockets."
+      },
+      "Event": {
+        "name": "event",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": [
+            "v",
+            "eventId",
+            "requestId",
+            "callId",
+            "deviceId",
+            "epoch",
+            "seq",
+            "type",
+            "payload",
+            "revision"
+          ],
+          "properties": {
+            "v": {
+              "const": 1
+            },
+            "eventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "requestId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "callId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "deviceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "type": {
+              "enum": [
+                "call:invite",
+                "call:state",
+                "call:participant",
+                "call:reject",
+                "call:cancel",
+                "call:end",
+                "rtc:offer",
+                "rtc:answer",
+                "rtc:ice",
+                "rtc:restart",
+                "call:quality"
+              ]
+            },
+            "payload": {
+              "type": "object",
+              "description": "Lifecycle: {call,answeredElsewhere?}; RTC: validated command payload plus fromUserId/fromDeviceId. Never persisted."
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "description": "Metadata events are at least once and may arrive out of revision order. Ignore old revisions, dedupe eventId; fetch/resume authoritative snapshot. RTC/quality are ephemeral and targeted only to selected peer device."
+      },
+      "Session": {
+        "name": "session",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": [
+            "epoch",
+            "expiresAt"
+          ],
+          "properties": {
+            "epoch": {
+              "type": "integer"
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "description": "Sent on connection. Reconnect creates a new epoch."
+      },
+      "Refresh": {
+        "name": "session:refresh",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": [
+            "token"
+          ],
+          "properties": {
+            "token": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Refresh to a new token for exactly the same identity; callback {ok,error?}. No call restart."
+      },
+      "Ack": {
+        "name": "acknowledgement",
+        "contentType": "application/json",
+        "payload": {
+          "type": "object",
+          "required": [
+            "ok"
+          ],
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "eventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer"
+            },
+            "error": {
+              "type": "object",
+              "required": [
+                "code",
+                "message",
+                "requestId",
+                "retryable"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "retryable": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "description": "Socket.IO callback rather than a separate wire event. Failed commands return {ok:false,eventId,error}."
+      }
+    }
+  }
+}

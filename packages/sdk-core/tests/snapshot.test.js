@@ -16,4 +16,5 @@ test("ignores old snapshots, rejects conflicts and prevents resurrection", () =>
   assert.throws(() => applySnapshot({ state: "ACTIVE", revision: 4 }, { state: "ENDED", revision: 4 }));
   assert.throws(() => applySnapshot({ state: "ENDED", revision: 4 }, { state: "ACTIVE", revision: 6 }));
   assert.throws(() => applySnapshot({ state: "CREATED", revision: 1 }, { state: "ACTIVE", revision: 2 }));
+  assert.throws(() => applySnapshot({ state: "ACTIVE", revision: 4 }, { state: "CREATED", revision: 6 }));
 });
