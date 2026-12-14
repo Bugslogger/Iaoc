@@ -4,11 +4,13 @@
   "private": true,
   "description": "Independent WebRTC calling system; compatibility spike",
   "engines": { "node": ">=22 <25" },
-  "workspaces": ["server", "media-server", "packages/*"],
+  "workspaces": ["server", "media-server", "packages/*", "examples/demo-web"],
   "scripts": {
     "test": "node --test media-server/tests/*.test.js packages/*/tests/*.test.js server/tests/*.test.js",
     "migrate": "node server/migrations/run.js",
     "start": "node server/server.js",
+    "demo:web": "npm run dev --workspace @calling-internal/demo-web",
+    "demo:build": "npm run build --workspace @calling-internal/demo-web",
     "key:issue": "node server/script/issue-api-key.js",
     "key:revoke": "node server/script/revoke-api-key.js",
     "test:worker": "node media-server/tests/worker-smoke.js"
