@@ -1,0 +1,8 @@
+{
+  "name": "@calling-internal/protocol",
+  "version": "0.0.1",
+  "private": true,
+  "main": "index.js",
+  "exports": "./index.js",
+  "dependencies": { "zod": "4.6.7" }
+}

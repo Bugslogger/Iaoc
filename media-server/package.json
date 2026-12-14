@@ -1,0 +1,7 @@
+{
+  "name": "@calling-internal/media-server",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "mediasoup": "3.34.1" }
+}

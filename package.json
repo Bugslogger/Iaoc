@@ -1,0 +1,13 @@
+{
+  "name": "independent-calling-system",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Independent WebRTC calling system; compatibility spike",
+  "engines": { "node": ">=22 <25" },
+  "workspaces": ["server", "media-server", "packages/*"],
+  "scripts": {
+    "test": "node --test media-server/tests/*.test.js packages/*/tests/*.test.js server/tests/*.test.js",
+    "migrate": "node server/migrations/run.js",
+    "test:worker": "node media-server/tests/worker-smoke.js"
+  }
+}
