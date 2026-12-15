@@ -286,6 +286,11 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "negotiationId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
                     "sdp": {
                       "type": "string",
                       "minLength": 1,
@@ -313,6 +318,11 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "negotiationId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
                     "sdp": {
                       "type": "string",
                       "minLength": 1,
@@ -336,6 +346,11 @@
                   "type": "object",
                   "properties": {
                     "targetDeviceId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "negotiationId": {
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -541,11 +556,20 @@
           "type": "object",
           "required": [
             "epoch",
-            "expiresAt"
+            "expiresAt",
+            "userId",
+            "deviceId"
           ],
           "properties": {
             "epoch": {
               "type": "integer"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "deviceId": {
+              "type": "string",
+              "format": "uuid"
             },
             "expiresAt": {
               "type": "string",
@@ -553,7 +577,7 @@
             }
           }
         },
-        "description": "Sent on connection. Reconnect creates a new epoch."
+        "description": "Sent on connection with authenticated user/device identity. Reconnect creates a new epoch."
       },
       "Refresh": {
         "name": "session:refresh",
@@ -569,7 +593,7 @@
             }
           }
         },
-        "description": "Refresh to a new token for exactly the same identity; callback {ok,error?}. No call restart."
+        "description": "Refresh to a new token for exactly the same identity; callback {ok,expiresAt,error?}. No call restart."
       },
       "Ack": {
         "name": "acknowledgement",

@@ -1,0 +1,4 @@
+{
+  "name":"@calling-internal/sdk-web","version":"0.0.1","private":true,"main":"index.js","exports":"./index.js",
+  "dependencies":{"@calling-internal/sdk-core":"0.0.1"}
+}

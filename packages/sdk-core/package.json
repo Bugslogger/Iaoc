@@ -4,5 +4,8 @@
   "private": true,
   "main": "index.js",
   "exports": "./index.js",
-  "dependencies": { "@calling-internal/protocol": "0.0.1" }
+  "dependencies": {
+    "@calling-internal/protocol": "0.0.1",
+    "socket.io-client": "4.8.4"
+  }
 }

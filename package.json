@@ -10,7 +10,9 @@
     "server",
     "media-server",
     "packages/*",
-    "examples/demo-web"
+    "examples/demo-web",
+    "examples/demo-backend",
+    "examples/demo-mobile"
   ],
   "scripts": {
     "test": "node --env-file-if-exists=.env --test media-server/tests/*.test.js packages/*/tests/*.test.js server/tests/*.test.js",
@@ -27,9 +29,18 @@
     "demo:token": "node server/script/demo-token.js",
     "dev:server": "node --watch server/server.js",
     "docs:contracts": "node server/script/build-contracts.js",
-    "test:contract": "node --test tests/contract/*.test.js"
+    "test:contract": "node --test tests/contract/*.test.js",
+    "demo:setup": "node server/script/setup-demo.js",
+    "demo:backend": "npm start --workspace @calling-internal/demo-backend",
+    "test:e2e": "playwright test",
+    "demo:mobile": "npm start --workspace @calling-internal/demo-mobile",
+    "turn:local": "node infrastructure/scripts/setup-turn-local.js",
+    "demo:mobile:bundle": "node infrastructure/scripts/bundle-mobile.js",
+    "demo:android:build": "node infrastructure/scripts/build-android.js"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@react-native-community/cli": "21.1.2",
     "eslint": "10.17.0"
   }
 }

@@ -1,6 +1,6 @@
 # Independent calling system
 
-This is a separate calling project governed by [CODEX_CALLING_SYSTEM.md](CODEX_CALLING_SYSTEM.md). C1 implements a standalone online 1:1 control plane: tenant/application authentication, scoped calling tokens, transactional call state, REST and Socket.IO signaling. It has no runtime dependency on the messaging application or LiveKit. Real WebRTC calls and client SDKs remain C2 work; the demo previews devices locally.
+This is a separate calling project governed by [CODEX_CALLING_SYSTEM.md](CODEX_CALLING_SYSTEM.md). C1 implements a standalone online 1:1 control plane: tenant/application authentication, scoped calling tokens, transactional call state, REST and Socket.IO signaling. C2 adds headless web/RN SDK source, a real browser P2P demo and a mobile demo scaffold; physical-phone and separate-network acceptance remains incomplete. It has no runtime dependency on the messaging application or LiveKit. See [C2 setup and limits](docs/c2.md).
 
 Use Node 22.13+ within the declared engine range. Follow [C1 local setup, authorization and protocol](docs/c1.md). With a dedicated PostgreSQL `DATABASE_URL` in your ignored `.env` and Redis running locally:
 
@@ -17,4 +17,4 @@ The initial C1 schema can be applied to a dedicated PostgreSQL database by setti
 
 Application API keys are described in [API key setup](docs/api-keys.md). Operators can provision applications through the protected API; host backends exchange their application credential for scoped user/device tokens. See the [OpenAPI](docs/openapi.yaml), [AsyncAPI](docs/asyncapi.yaml), and C1 guide before integration.
 
-For a local React health and camera/microphone preview, follow [Calling Lab setup](examples/demo-web/README.md). It does not place calls.
+For the local Alice/Bob browser calling demo, run `npm run demo:setup`, then `npm start`, `npm run demo:backend` and `npm run demo:web` in separate terminals. Follow [Calling Lab setup](docs/c2.md) for direct/TURN routes, SDK APIs and the mobile demo. Same-host synthetic-media tests do not prove physical-device or separate-network behavior.

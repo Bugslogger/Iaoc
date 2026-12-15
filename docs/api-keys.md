@@ -4,7 +4,7 @@ Each application belongs to a tenant. An API key identifies its application and 
 
 ## Current scope
 
-Implemented key-protected endpoints are `GET /api/v1/application`, `POST /api/v1/tokens` and `POST /api/v1/devices/revoke`. Operator credentials separately protect application provisioning. Calling-token scopes, Redis rate limits, REST call metadata/actions and Socket.IO signaling are implemented in C1. Client SDKs and actual media calls remain C2. See [C1 setup and authorization](c1.md). The local server listens on loopback; production requires trusted TLS termination and later readiness gates.
+Implemented key-protected endpoints are `GET /api/v1/application`, `POST /api/v1/tokens` and `POST /api/v1/devices/revoke`. Operator credentials separately protect application provisioning. Calling-token scopes, Redis rate limits, REST call metadata/actions and Socket.IO signaling are implemented in C1. C2 SDK/demo source and its remaining acceptance gates are documented in [C2 setup](c2.md). See [C1 setup and authorization](c1.md). The local server listens on loopback; production requires trusted TLS termination and later readiness gates.
 
 ## Local operator setup
 

@@ -1,0 +1,1 @@
+{"name":"@calling-internal/demo-backend","version":"0.0.1","private":true,"scripts":{"start":"node index.js"},"dependencies":{"express":"5.3.0","zod":"4.6.7"}}

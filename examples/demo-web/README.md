@@ -1,19 +1,13 @@
-# Calling Lab: local React demo
+# Calling Lab web demo
 
-This development app checks server liveness and previews camera/microphone locally. It does not place calls or prove signaling, database readiness or TURN connectivity.
+Dark-theme online 1:1 calling demo using the public @calling-internal/sdk-web workspace. Follow [C2 setup and limitations](../../docs/c2.md) first.
 
-Follow [C1 local setup](../../docs/c1.md) first. Use Node 22.13+ within the project engine range. The server requires a real migrated PostgreSQL database, Redis and signing-key configuration.
+From the project root run npm run demo:setup, then run npm start, npm run demo:backend and npm run demo:web in separate terminals. Open http://127.0.0.1:5173/?user=alice and http://127.0.0.1:5173/?user=bob in separate tabs/windows. Connect both, then start an audio/video call and accept/reject from the other tab. Camera/microphone capture requires the user's call/accept action and browser permissions.
 
-From the project root, run these commands in separate terminals:
+The default local direct route uses no ICE servers. It does not prove internet/NAT reachability or offline calling. Optional TURN routes require a configured server; npm run turn:local sets up a loopback-only lab, followed by an API restart. Never expose the relaxed laboratory relay profile publicly.
 
-```sh
-npm start
-```
+Controls include accept/reject/cancel/end, microphone mute, camera toggle, device selection, browser display sharing where available, audio playback/output where supported, ICE restart, aggregate quality stats and call history. No group, native background or offline capability is claimed. Physical devices and forced relay on separate networks remain required C2 acceptance.
 
-```sh
-npm run demo:web
-```
+The development host identity provider holds its application key server-side and refuses production. No application/operator/TURN/signing secret belongs in the browser. Token refresh preserves the selected user/device.
 
-Open http://127.0.0.1:5173/ on the same computer. The dark theme is the default. Select **Start preview** and allow camera/microphone permissions; select **Stop preview** to release both devices. The preview is muted locally and does not send media to another person. A green connection indicator confirms only that the process responds.
-
-If the server is offline, check its terminal and port 5100. If preview fails, check browser permissions and device availability. Never put application API keys or operator secrets into the browser app. Standalone control-plane token examples are documented in the C1 guide.
+Use npm run demo:build for the browser build and npm run test:e2e for the isolated Playwright tests. Do not run vite build concurrently with browser tests/dev-server verification for this same workspace; the Vite command lock can close a running dev server. Synthetic media/RTP checks are not proof of real microphones, speakers or camera hardware.

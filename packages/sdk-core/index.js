@@ -50,4 +50,4 @@ function applySnapshot(current, incoming) {
   return Object.freeze({ state: incoming.state, revision: incoming.revision });
 }
 
-module.exports = { applySnapshot };
+module.exports = { applySnapshot,createCallingClient:require('./client').createCallingClient,CallingError:require('./errors').CallingError };

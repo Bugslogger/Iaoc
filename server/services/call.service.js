@@ -69,7 +69,8 @@ function createCallService(pool, options = {}) {
         ${after?'AND (c.created_at,c.id)<($4::timestamptz,$5::uuid)':''} ORDER BY c.created_at DESC,c.id DESC LIMIT ${limit+1}`,
         after?[p.tenantId,p.applicationId,p.sub,...after]:[p.tenantId,p.applicationId,p.sub]);
       const page=rows.rows.slice(0,limit), last=page.at(-1);
-      return { calls:await Promise.all(page.map(row=>snapshot(db,p.tenantId,row.id))),
+      const snapshots=[];for(const row of page)snapshots.push(await snapshot(db,p.tenantId,row.id));
+      return { calls:snapshots,
         nextCursor:rows.rowCount>limit?Buffer.from(JSON.stringify([last.created_at.toISOString(),last.id])).toString('base64url'):null };
     });
   }

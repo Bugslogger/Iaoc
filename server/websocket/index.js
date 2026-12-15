@@ -28,7 +28,7 @@ function attachSignaling(httpServer,runtime) {
     let expiration;
     function armExpiry() { clearTimeout(expiration);expiration=setTimeout(()=>socket.disconnect(true),Math.max(1,socket.data.principal.exp*1000-Date.now()));expiration.unref(); }
     armExpiry();
-    socket.emit('session',{epoch:socket.data.epoch,expiresAt:new Date(socket.data.principal.exp*1000).toISOString()});
+    socket.emit('session',{epoch:socket.data.epoch,userId:socket.data.principal.sub,deviceId:socket.data.principal.deviceId,expiresAt:new Date(socket.data.principal.exp*1000).toISOString()});
     runtime.redis.present(socket.data.principal,socket.id).catch(()=>socket.disconnect(true));
     const presence=setInterval(()=>runtime.redis.present(socket.data.principal,socket.id).catch(()=>socket.disconnect(true)),10000);presence.unref();
     socket.on('session:refresh',(input,ack)=> {
@@ -39,7 +39,7 @@ function attachSignaling(httpServer,runtime) {
         const p=await runtime.tokens.authenticate(input?.token,'signaling:write'),old=socket.data.principal;
         if (p.tenantId!==old.tenantId||p.applicationId!==old.applicationId||p.sub!==old.sub||p.deviceId!==old.deviceId) fail(403,'FORBIDDEN','Refresh cannot change identity');
         socket.data.token=input.token;socket.data.principal=p;armExpiry();
-        if (typeof ack==='function') ack({ok:true});
+        if (typeof ack==='function') ack({ok:true,expiresAt:new Date(p.exp*1000).toISOString()});
       }).catch(error=> { if(typeof ack==='function')ack({ok:false,error:errorBody(error,randomUUID())}); }).finally(()=>{queued--;});
     });
     socket.on('command',(input,ack)=> {

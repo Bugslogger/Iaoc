@@ -38,3 +38,10 @@ jobs:
       - run: npm run test:integration
       - run: npm run test:contract
       - run: npm run demo:build
+      - run: npm run setup:local
+      - run: npx playwright install --with-deps chromium
+      - run: npm run turn:local
+      - run: npm run test:e2e
+        env:
+          CALLING_TEST_TURN: '1'
+      - run: npm run demo:mobile:bundle
