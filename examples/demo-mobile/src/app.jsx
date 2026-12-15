@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {AppState,PermissionsAndroid,Platform,Pressable,SafeAreaView,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {RTCView} from 'react-native-webrtc';
-import {createCallingClient} from '@calling-internal/sdk-react-native';
+import RNCallKeep from 'react-native-callkeep';
+import {createCallingClient,createCallKeepAdapter,createNativeCallLifecycle} from '@calling-internal/sdk-react-native';
 import {v4 as uuid} from 'uuid';
 
 // Foreground development demo. There is no background/CallKit/Telecom claim.
@@ -10,7 +11,7 @@ export default function App(){
   const [user,setUser]=useState('bob'),[connected,setConnected]=useState(false),[relay,setRelay]=useState(false);
   const [call,setCall]=useState(null),[snapshot,setSnapshot]=useState(null),[incoming,setIncoming]=useState(false);
   const [streams,setStreams]=useState({}),[error,setError]=useState(''),[stats,setStats]=useState(null),[muted,setMuted]=useState(false),[camera,setCamera]=useState(true);
-  const client=useRef(null),active=useRef(null),deviceId=useRef(uuid());
+  const client=useRef(null),active=useRef(null),deviceId=useRef(uuid()),nativeLifecycle=useRef(null),nativeReady=useRef(false);
   function attach(){setStreams(active.current?.getTracks()||{});}
   async function run(operation){setError('');try{await operation();}catch(e){setError(e.message||'Calling failed');}}
   async function permissions(video){
@@ -20,16 +21,19 @@ export default function App(){
     if(required.some(permission=>result[permission]!==PermissionsAndroid.RESULTS.GRANTED))throw new Error('Camera or microphone permission was denied');
   }
   useEffect(()=>{
-    const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){client.current?.dispose();client.current=null;active.current=null;setConnected(false);setIncoming(false);setSnapshot(null);setCall(null);setStreams({});}});
-    return()=>{subscription.remove();client.current?.dispose();};
+    const subscription=AppState.addEventListener('change',state=>{if(state==='active'&&client.current&&!client.current.connected)client.current.connect().catch(e=>setError(e.message));});
+    return()=>{subscription.remove();nativeLifecycle.current?.dispose();client.current?.dispose();};
   },[]);
   async function connect(){
     if(!__DEV__)throw new Error('Synthetic identity provider is restricted to development builds');
+    if(!nativeReady.current){await RNCallKeep.setup({ios:{appName:'Calling Lab'},android:{alertTitle:'Calling permissions',alertDescription:'Calling Lab uses Android Telecom to show and route your calls.',cancelButton:'Cancel',okButton:'Continue',additionalPermissions:[]}});nativeReady.current=true;}
     const sdk=createCallingClient({apiUrl,signalingUrl:apiUrl,directOnly:!relay,iceTransportPolicy:relay?'relay':'all',getAccessToken:async()=>{
       const response=await fetch(hostUrl+'/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({userId:user,deviceId:deviceId.current,platform:Platform.OS})});
       const body=await response.json();if(!response.ok)throw new Error(body.error?.message||'Demo token request failed');return body.data;
     }});
     client.current=sdk;
+    nativeLifecycle.current=createNativeCallLifecycle({client:sdk,callUi:createCallKeepAdapter(RNCallKeep),displayName:'Calling Lab'});
+    nativeLifecycle.current.on('error',value=>setError(value.error?.message||'Native call UI failed'));
     sdk.on('connectionChanged',value=>setConnected(value.connected));
     sdk.on('incomingCall',value=>{active.current=value.call;setCall(value.call);setSnapshot(value.call.getState());setIncoming(true);});
     sdk.on('stateChanged',value=>{const handle=sdk.getCalls().find(item=>item.id===value.callId);if(handle&&(!active.current||active.current.id===value.callId)){active.current=handle;setCall(handle);setSnapshot(value.state);if(value.state.state!=='RINGING')setIncoming(false);}});

@@ -94,7 +94,10 @@ function createCallService(pool, options = {}) {
         for (const [user,deviceId,role,state] of [[p.sub,p.deviceId,'initiator','joining'],[peer,null,'member','ringing']]) {
           await db.query('INSERT INTO call_participants (id,tenant_id,call_id,user_id,device_id,role,state) VALUES ($1,$2,$3,$4,$5,$6,$7)',[randomUUID(),p.tenantId,id,user,deviceId,role,state]);
         }
-        return event(db,{tenant_id:p.tenantId,id,application_id:p.applicationId},'call:invite',p.sub);
+        const invited=await event(db,{tenant_id:p.tenantId,id,application_id:p.applicationId},'call:invite',p.sub);
+        if(options.push?.enabled)await db.query('INSERT INTO outbox (id,tenant_id,type,payload) VALUES ($1,$2,$3,$4)',
+          [randomUUID(),p.tenantId,'push:invite',{applicationId:p.applicationId,callId:id,userId:peer,expiresAt:invited.deadlineAt}]);
+        return invited;
       });
     });
   }

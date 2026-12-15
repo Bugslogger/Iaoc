@@ -1,0 +1,8 @@
+{
+  "name": "@calling-internal/sdk-server",
+  "version": "0.0.1",
+  "private": true,
+  "main": "index.js",
+  "exports": "./index.js",
+  "engines": { "node": ">=22.13 <25" }
+}

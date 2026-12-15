@@ -28,4 +28,51 @@ function createReactNativeMediaAdapter({webrtc,nativeAudio,uuid}={}) {
   };
 }
 function createCallingClient(options){return core({...options,mediaAdapter:options.mediaAdapter||createReactNativeMediaAdapter(options.nativeAdapters)});}
-module.exports={createCallingClient,createReactNativeMediaAdapter,CallingError};
+function createCallKeepAdapter(callKeep) {
+  if(!callKeep)throw new CallingError('INVALID_CONFIGURATION','react-native-callkeep is required for system call UI');
+  return {
+    addEventListener:(name,handler)=>callKeep.addEventListener(name,handler),
+    removeEventListener:(name,handler)=>callKeep.removeEventListener(name,handler),
+    showIncomingCall:({callUUID,handle,localizedCallerName,hasVideo})=>callKeep.displayIncomingCall(callUUID,handle,localizedCallerName,'generic',hasVideo),
+    setCurrentCallActive:callUUID=>callKeep.setCurrentCallActive(callUUID),
+    endCall:callUUID=>callKeep.endCall(callUUID),
+    getAudioRoutes:()=>callKeep.getAudioRoutes(),
+    setAudioRoute:(callUUID,routeName)=>callKeep.setAudioRoute(callUUID,routeName)
+  };
+}
+
+/** Connect the SDK lifecycle to CallKit/Android Telecom while keeping signaling and policy in the host SDK. */
+function createNativeCallLifecycle({client,callUi,displayName='Calling',resolveCaller=call=>call.initiatorId}={}) {
+  if(!client||!callUi)throw new CallingError('INVALID_CONFIGURATION','A calling client and native call UI adapter are required');
+  const subscriptions=[],listeners=new Map();let disposed=false;
+  const emit=(name,value)=>{for(const listener of listeners.get(name)||[])listener(value);};
+  const on=(name,handler)=>{
+    const subscription=callUi.addEventListener?.(name,handler);
+    if(typeof subscription==='function')subscriptions.push(subscription);
+    else if(subscription?.remove)subscriptions.push(()=>subscription.remove());
+    else if(callUi.removeEventListener)subscriptions.push(()=>callUi.removeEventListener(name,handler));
+  };
+  const sdkUnsubscribe=client.on('incomingCall',async({call})=>{
+    if(disposed||call.snapshot.state!=='RINGING')return;
+    try{await callUi.showIncomingCall({callUUID:call.id,handle:String(resolveCaller(call)||'caller'),localizedCallerName:displayName,hasVideo:call.snapshot.kind==='video'});}
+    catch(error){emit('error',{callId:call.id,error});}
+  });
+  const stateUnsubscribe=client.on('stateChanged',({callId,state})=>{
+    if(state.state==='MISSED'||state.state==='CANCELED'||state.state==='REJECTED'||state.state==='ENDED'||state.state==='FAILED')callUi.endCall?.(callId);
+  });
+  on('answerCall',async({callUUID})=>{
+    try{const call=await client.accept(callUUID);await callUi.setCurrentCallActive?.(callUUID);emit('answered',{call});}
+    catch(error){emit('error',{callId:callUUID,error});await callUi.endCall?.(callUUID);}
+  });
+  on('endCall',async({callUUID})=>{
+    try{const call=client.getCalls().find(item=>item.id===callUUID);if(call&&!call.closed)await (call.snapshot.state==='RINGING'?call.reject():call.end());emit('ended',{callId:callUUID});}
+    catch(error){emit('error',{callId:callUUID,error});}
+  });
+  return Object.freeze({
+    on(event,listener){if(!listeners.has(event))listeners.set(event,new Set());listeners.get(event).add(listener);return()=>listeners.get(event)?.delete(listener);},
+    getAudioRoutes(){if(!callUi.getAudioRoutes)throw new CallingError('UNSUPPORTED','Native audio route discovery is unavailable');return callUi.getAudioRoutes();},
+    setAudioRoute(callId,routeName){if(!callUi.setAudioRoute)throw new CallingError('UNSUPPORTED','Native audio routing is unavailable');return callUi.setAudioRoute(callId,routeName);},
+    dispose(){if(disposed)return;disposed=true;sdkUnsubscribe();stateUnsubscribe();subscriptions.splice(0).forEach(remove=>remove());listeners.clear();}
+  });
+}
+module.exports={createCallingClient,createReactNativeMediaAdapter,createCallKeepAdapter,createNativeCallLifecycle,CallingError};

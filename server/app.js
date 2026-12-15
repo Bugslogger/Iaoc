@@ -3,12 +3,20 @@ const { randomUUID } = require("node:crypto");
 const { requireApiKey } = require("./middleware/api-key.middleware");
 const { controlRoutes } = require('./routes/control.routes');
 const { ApiError, errorBody } = require('./utils/errors');
+const { createMetrics } = require('./services/metrics.service');
 
 /** Build an isolated app with an injected database pool. */
 function createApp(db, runtime) {
   const app = express();
+  const metrics = createMetrics();
   app.disable("x-powered-by");
   app.use((req, res, next) => { req.requestId = randomUUID(); res.set("x-request-id", req.requestId); next(); });
+  app.use((req,res,next)=>{res.on('finish',()=>metrics.record(res.statusCode));next();});
+  // The server binds to loopback; the proxy must not expose this operational endpoint publicly.
+  app.get('/metrics',(req,res)=>{
+    if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress))return res.sendStatus(404);
+    res.type('text/plain; version=0.0.4').send(metrics.render());
+  });
   if (runtime?.trustLoopbackProxy) app.set('trust proxy','loopback');
   app.get("/health/live", (req, res) => res.json({ data: { status: "ok" } }));
   app.get('/health/ready',async(req,res)=> {

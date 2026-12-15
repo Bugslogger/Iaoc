@@ -7,14 +7,40 @@ Updated 15 December 2026. The calling system is an independent project; the mess
 | C0 compatibility spike | In progress | Reference SHAs, initial dependency/license findings and threat model in `docs/`; mediasoup worker/Opus router smoke test passed on Windows with Node 22.22.2. Android debug build now passes; iOS native build, RN runtime, Linux worker and physical devices remain unverified. |
 | C1 standalone server/protocol | Implemented; local acceptance passed | Scoped signed user/device sessions, operator provisioning, deny-by-default pair policy, device revocation, REST call/history/actions, Socket.IO command schemas and targeted signaling, transactional race/idempotency handling, metadata outbox, Redis limits/presence/replay/lease, timeouts and restart recovery. PostgreSQL/Redis integration acceptance: 18 passed, zero skipped. Contracts and CI workflow added; remote CI execution remains unverified. See `docs/c1.md`. |
 | C2 SDKs and P2P | Implementation added; acceptance incomplete | Headless core/web/RN SDKs, browser/mobile demos, isolated host token provider, ICE buffering/restart, media controls, diagnostics, fingerprint/device binding and Coturn lab. Real Chromium P2P and same-host relay exercised; Android debug APK and Android/iOS JavaScript bundles built. Physical Android/iOS calls, an iOS native build and forced TURN across separate networks remain blockers. See `docs/c2.md` and `docs/c2-device-matrix.md`. |
-| C3 platform lifecycle | Not started | Native incoming calls, permissions, push, audio routing and multi-device tests. |
-| C4 group SFU | Not started | Room/media lifecycle, 3/8-device tests and separately reviewed group encryption gate. |
-| C5 local Wi-Fi | Not started | Authenticated offline signaling and WAN-disconnected physical-device tests. |
-| C6 packaging/integration | Not started | Package and install SDKs in a clean external host. |
-| C7 production readiness | Not started | Security, load, operations and deployment evidence. |
-| C8 messaging migration | Not started | Separate integration approval, parity, feature flag and rollback required. |
+| C3 platform lifecycle | Implementation in progress; acceptance incomplete | RN SDK bridges CallKit/Android Telecom through optional `react-native-callkeep`; incoming presentation, answer/end, terminal dismissal and audio-route APIs are implemented. Optional host push adapter now receives durable, expiring invite references through the outbox. C1 enforces ring expiry and atomic first-device acceptance. Native PushKit receipt and physical-device tests remain. See `docs/c3.md`. |
+| C4 group SFU | Implementation started; acceptance incomplete | Added a tenant/application-scoped mediasoup room manager with 3–8 participant caps, separate send/receive transports, producer/consumer lifecycle, cleanup, and worker-failure handling. Fake-worker lifecycle tests pass, and the real worker/router/WebRTC transport smoke test passes. Control-plane/SDK integration, native compatibility, 3/8-participant calls, load tests, and the separately approved non-E2EE release gate remain. See `docs/c4.md`. |
+| C5 local Wi-Fi | Started; incomplete | Added fail-closed validation of previously verified local peer records. Authenticated signaling, fingerprint binding, offline media and WAN-disconnected physical-device tests remain. See `docs/c5.md`. |
+| C6 packaging/integration | Started; incomplete | Added server SDK for scoped token exchange and device revocation. Packaging, clean external host, signed webhooks and UI remain. See `docs/c6.md`. |
+| C7 production readiness | Started; incomplete | Added private-network HTTP response counters and an operations procedure. Security review, load report, complete observability, backup/restore and deployment validation remain. See `docs/c7.md`. |
+| C8 messaging migration | Preparation started; integration not approved | Added a standalone provider-selection helper and migration/rollback outline. Independent acceptance, integration approval, host adapter, parity, history mapping and rollback tests remain. See `docs/c8.md`. |
 
 The C1 signaling/control plane and C2 web P2P implementation are available locally. Chromium tests exercise real WebRTC RTP with synthetic capture; they do not establish physical-device, separate-network, production or reviewed E2EE support. C2 acceptance and C3–C8 remain outstanding. OS floors, SDK namespace, production host policy, group encryption and other decisions remain open in the specification.
+
+## C4 initial implementation — 15 December 2026
+
+- Added the isolated mediasoup room manager in `media-server/rooms/room-manager.js`: room namespacing includes tenant/application/call IDs; room capacity is bounded to 3–8; endpoint transport ownership and direction are checked; producers/consumers are capped and cleaned on leave/worker failure; consumers start paused and require explicit resume.
+- Real mediasoup worker smoke test passed: worker startup, Opus/VP8 router, room creation, WebRTC transport creation, and teardown. The initial RTX codec declaration failed against mediasoup; it was removed and the corrected default codec configuration passed the native smoke test.
+- Full local JS suite: 36 passed, 0 failed, 3 Postgres/Redis integration tests skipped because test service URLs are unset. Full ESLint and `git diff --check` passed.
+- C4 remains an implementation foundation only: group call creation/state, authenticated media RPC, socket SFU handlers, web/RN mediasoup-client flows, 3/8-participant RTP, load/resource evidence, and crash/rejoin tests are pending. Group calls remain unavailable. No approval to enable the non-E2EE group mode is implied.
+
+## C5/C6 initial implementation — 15 December 2026
+
+- Added local peer trust record validation as a prerequisite for offline calls; authenticated local signaling, SDP identity binding, and the offline call path are not yet implemented.
+- Added the private backend SDK for token issuance and device revocation. External installation, signed webhooks, and full integration acceptance remain open.
+- Targeted local tests: 3 passed, no failures; ESLint on changed JavaScript and `git diff --check` passed. Physical devices and a WAN-disconnected lab are needed for C5 acceptance.
+
+## C7/C8 initial implementation — 15 December 2026
+
+- Added a loopback-restricted Prometheus HTTP response counter with fixed status-class labels and a private monitoring/proxy warning. Counters reset on restart and do not yet provide call or media metrics.
+- Added an independent provider-selection helper defaulting to the existing provider, plus a rollout/rollback outline. It does not modify or integrate the messaging app and does not establish migration parity.
+- Targeted checks: 4 tests passed, zero failed; ESLint for changed JavaScript and `git diff --check` passed. Security/load testing, production deployment, backup/restore, independent milestone acceptance and separate messaging integration approval remain outstanding.
+
+## C2/C3 follow-up — 15 December 2026
+
+- C2 recheck: ran all local JS tests on Node 24.14.0. C2 media/core and adapter tests passed. Database integration tests were skipped because the dedicated test Postgres/Redis URLs are not set. This run is not the earlier recorded browser E2E run and does not change the physical-device or separate-network TURN acceptance blockers.
+- C3 implementation: pinned optional React Native peer integration to `react-native-callkeep` 4.6.1 (ISC OR MIT), mapping its CallKit/Android ConnectionService call UI and audio-route methods in `packages/sdk-react-native/index.js`. The mobile demo initializes system call UI before connecting and no longer disposes an active client solely on app backgrounding.
+- C3 tests cover native incoming UI, system answer/end, route selection, terminal dismissal, CallKeep API mapping, listener cleanup, expiring push payloads and adapter dispatch. The SDK preserves server authorization for native actions; the OS UI itself does not connect media. Full local JS test run: 32 passed, 0 failed, 3 integration tests skipped because DB/Redis URLs are unset; full ESLint and `git diff --check` passed.
+- C3 acceptance is not complete: the generic host push adapter is implemented but no APNs/FCM host adapter or credentials and no native PushKit receive integration are configured; no physical Android/iOS device was available. Android rebuild with CallKeep was attempted but interrupted during Gradle NDK setup before a build result; the previously built APK predates CallKeep integration. iOS requires a macOS/Xcode build. Follow `docs/c3.md` for remaining exact checks.
 
 ## Verification evidence
 

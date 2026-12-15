@@ -1,6 +1,6 @@
 {
   "name":"@calling-internal/sdk-react-native","version":"0.0.1","private":true,"main":"index.js","exports":"./index.js",
   "dependencies":{"@calling-internal/sdk-core":"0.0.1","uuid":"11.1.1"},
-  "peerDependencies":{"react-native":">=0.76 <0.90","react-native-webrtc":"155.0.2","react-native-get-random-values":"2.1.0"},
-  "peerDependenciesMeta":{"react-native":{"optional":true},"react-native-webrtc":{"optional":true},"react-native-get-random-values":{"optional":true}}
+  "peerDependencies":{"react-native":">=0.76 <0.90","react-native-webrtc":"155.0.2","react-native-get-random-values":"2.1.0","react-native-callkeep":">=4.6.1 <5"},
+  "peerDependenciesMeta":{"react-native":{"optional":true},"react-native-webrtc":{"optional":true},"react-native-get-random-values":{"optional":true},"react-native-callkeep":{"optional":true}}
 }
